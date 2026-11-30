@@ -38,4 +38,4 @@ jobs:
             --verify-tag \
             --title "Research Preview: Profile-Aware Human Response Calibration" \
             --notes-file RELEASE_NOTES.md \
-            dist/*
+            dist/* release_assets/*

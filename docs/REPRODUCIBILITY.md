@@ -54,7 +54,7 @@ The compact release assets can be rebuilt with:
 python scripts/build_release_assets.py
 ```
 
-The command copies the technical report and audited summary tables into `dist/` and creates `SHA256SUMS.json`.
+The command copies the technical report and audited summary tables into `release_assets/` and creates `SHA256SUMS.json`. Python wheel and source-distribution files remain under `dist/`.
 
 To verify the generated manifest:
 
@@ -64,7 +64,7 @@ import hashlib
 import json
 from pathlib import Path
 
-root = Path('dist')
+root = Path('release_assets')
 rows = json.loads((root / 'SHA256SUMS.json').read_text(encoding='utf-8'))
 for row in rows:
     path = root / row['file']

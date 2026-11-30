@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "dist"
+OUT = ROOT / "release_assets"
 ASSETS = [
     ("docs/TECHNICAL_REPORT.md", "Technical_Report.md"),
     ("docs/ARCHITECTURE.md", "Architecture.md"),
