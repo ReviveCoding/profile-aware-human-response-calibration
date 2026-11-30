@@ -5,7 +5,18 @@ type: software
 authors:
   - family-names: Bae
     given-names: Jinwoo
+abstract: >-
+  A compact implementation of finite-sample, profile-aware probability
+  calibration and release certification under target-profile shift.
 version: 0.1.0-rc1
 date-released: 2026-11-30
 repository-code: https://github.com/ReviveCoding/profile-aware-human-response-calibration
+url: https://github.com/ReviveCoding/profile-aware-human-response-calibration
 license: LicenseRef-Proprietary
+keywords:
+  - probability calibration
+  - risk control
+  - uncertainty quantification
+  - covariate shift
+  - sequential testing
+  - model validation

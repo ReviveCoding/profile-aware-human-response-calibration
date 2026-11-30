@@ -6,7 +6,17 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "dist"
+OUT = ROOT / "release_assets"
+ASSETS = [
+    ("docs/TECHNICAL_REPORT.md", "Technical_Report.md"),
+    ("docs/ARCHITECTURE.md", "Architecture.md"),
+    ("docs/REPRODUCIBILITY.md", "Reproducibility.md"),
+    ("docs/CLAIMS_AND_LIMITATIONS.md", "Claims_and_Limitations.md"),
+    ("results/summary.json", "Result_Summary.json"),
+    ("results/key_metrics.csv", "Key_Metrics.csv"),
+    ("CHANGELOG.md", "CHANGELOG.md"),
+    ("CITATION.cff", "CITATION.cff"),
+]
 
 
 def digest(path: Path) -> str:
@@ -16,13 +26,12 @@ def digest(path: Path) -> str:
 def main() -> int:
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir()
-    for source, name in [
-        (ROOT / "docs" / "TECHNICAL_REPORT.md", "Technical_Report.md"),
-        (ROOT / "results" / "summary.json", "Result_Summary.json"),
-        (ROOT / "results" / "key_metrics.csv", "Key_Metrics.csv"),
-    ]:
-        shutil.copy2(source, OUT / name)
-    manifest = [{"file": p.name, "bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(OUT.iterdir())]
+    for source, name in ASSETS:
+        shutil.copy2(ROOT / source, OUT / name)
+    manifest = [
+        {"file": path.name, "bytes": path.stat().st_size, "sha256": digest(path)}
+        for path in sorted(OUT.iterdir())
+    ]
     (OUT / "SHA256SUMS.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Built {len(manifest)} release assets.")
     return 0
