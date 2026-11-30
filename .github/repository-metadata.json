@@ -1,0 +1,9 @@
+{
+  "description": "Reliability-first, profile-aware calibration with finite-sample risk, utility, distribution-shift, and sequential release certification.",
+  "topics": [
+    "probability-calibration", "risk-control", "statistical-certification", "human-response-modeling",
+    "covariate-shift", "uncertainty-quantification", "sequential-testing", "reliable-machine-learning",
+    "model-validation", "finite-sample", "distribution-shift", "reproducible-research",
+    "selective-prediction", "survey-methodology", "calibration"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "release": "v0.1.0-rc1",
+  "scope": "synthetic known-support research preview",
+  "estimated_shift": {"labels_32768": {"prior": 0, "direct": 110, "trials": 200}, "labels_65536": {"prior": 0, "direct": 177, "trials": 200}},
+  "backend": {"low_order_approvals": 182, "trials": 200},
+  "low_budget_survey": {"labels_24576": {"baseline": 6, "improved": 22, "trials": 50}, "labels_32768": {"baseline": 21, "improved": 35, "trials": 50}},
+  "sequential": {"fixed_approvals": 42, "sequential_approvals": 42, "trials": 50, "mean_label_reduction_percent": 21.0},
+  "audit": {"method_level_decisions": 13570, "numeric_elements": 6308290, "regression_tests_passed": 783, "regression_tests_total": 783, "observed_false_approvals": 0}
+}
