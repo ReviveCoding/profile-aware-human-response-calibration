@@ -1,0 +1,8 @@
+area,setting,baseline,method,trials
+estimated_shift,32768,0,110,200
+estimated_shift,65536,0,177,200
+backend,low_order,0,182,200
+survey,24576,6,22,50
+survey,32768,21,35,50
+sequential,approval,42,42,50
+sequential,mean_labels,65536,51773.44,50

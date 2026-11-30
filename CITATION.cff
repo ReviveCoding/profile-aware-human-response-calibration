@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: Profile-Aware Human Response Calibration
+message: Please cite this research preview if you use its methods or results.
+type: software
+authors:
+  - family-names: Bae
+    given-names: Jinwoo
+version: 0.1.0-rc1
+date-released: 2026-11-30
+repository-code: https://github.com/ReviveCoding/profile-aware-human-response-calibration
+license: LicenseRef-Proprietary
