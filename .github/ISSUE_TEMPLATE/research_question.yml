@@ -1,0 +1,40 @@
+name: Research question
+description: Propose or discuss a method, benchmark, or evidence-boundary question
+title: "research: "
+labels: [research]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+      description: State the question, estimand, or release-decision problem precisely.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Explain why the current method or evidence is insufficient.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed evaluation
+      description: Describe the comparison, independent data roles, metrics, and stopping criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Validity risks
+      description: Identify possible leakage, multiplicity, transport, or generalization risks.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope confirmation
+      options:
+        - label: The proposal preserves a no-call outcome when the full contract is not certified.
+          required: true
+        - label: The proposal does not reinterpret synthetic results as human-subject validation.
+          required: true
