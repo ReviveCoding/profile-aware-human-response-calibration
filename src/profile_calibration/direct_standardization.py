@@ -30,6 +30,23 @@ def _mass_vertices(lower: Sequence[float], upper: Sequence[float]) -> list[tuple
     return sorted(vertices)
 
 
+def _extreme_mean(
+    lower: Sequence[float], upper: Sequence[float], outcome: Sequence[float], *, maximize: bool
+) -> float:
+    # Start at all lower bounds. Every exchange toward a better coefficient can only improve
+    # a linear objective, so saturate profiles in objective order until all mass is assigned.
+    mass = list(lower)
+    remaining = 1.0 - math.fsum(lower)
+    for i in sorted(range(len(outcome)), key=outcome.__getitem__, reverse=maximize):
+        capacity = upper[i] - lower[i]
+        if remaining <= capacity:
+            mass[i] = max(lower[i], min(upper[i], 1.0 - math.fsum(mass[:i] + mass[i + 1 :])))
+            break
+        mass[i] = upper[i]
+        remaining -= capacity
+    return math.fsum(p * y for p, y in zip(mass, outcome))
+
+
 def direct_standardized_interval(
     mass_lower: Sequence[float],
     mass_upper: Sequence[float],
@@ -39,6 +56,20 @@ def direct_standardized_interval(
     """Bound a target mean over a box-simplex mass region and profile outcome intervals."""
     if not (len(mass_lower) == len(outcome_lower) == len(outcome_upper)):
         raise ValueError("dimension mismatch")
+    if len(mass_lower) != len(mass_upper) or not mass_lower:
+        raise ValueError("mass bounds must have equal nonzero length")
+    if any(a < 0.0 or b > 1.0 or a > b for a, b in zip(mass_lower, mass_upper)):
+        raise ValueError("invalid mass bounds")
+    if all(math.isfinite(value) for bounds in (mass_lower, mass_upper, outcome_lower, outcome_upper) for value in bounds):
+        low_sum, high_sum = math.fsum(mass_lower), math.fsum(mass_upper)
+        if low_sum <= 1.0 <= high_sum:
+            return Interval(
+                _extreme_mean(mass_lower, mass_upper, outcome_lower, maximize=False),
+                _extreme_mean(mass_lower, mass_upper, outcome_upper, maximize=True),
+            )
+        if low_sum > 1.0 + 1e-15 or high_sum < 1.0 - 1e-15:
+            raise ValueError("mass box does not intersect the simplex")
+    # Keep the enumerator's clipping and exceptional-value semantics on numerical boundaries.
     vertices = _mass_vertices(mass_lower, mass_upper)
     lower = min(math.fsum(p * y for p, y in zip(mass, outcome_lower)) for mass in vertices)
     upper = max(math.fsum(p * y for p, y in zip(mass, outcome_upper)) for mass in vertices)
