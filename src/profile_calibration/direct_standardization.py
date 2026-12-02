@@ -17,22 +17,17 @@ def _mass_vertices(lower: Sequence[float], upper: Sequence[float]) -> list[tuple
         raise ValueError("mass bounds must have equal nonzero length")
     if any(a < 0.0 or b > 1.0 or a > b for a, b in zip(lower, upper)):
         raise ValueError("invalid mass bounds")
-    vertices: list[tuple[float, ...]] = []
+    endpoints = [(a,) if a == b else (a, b) for a, b in zip(lower, upper)]
+    vertices: set[tuple[float, ...]] = set()
     for free in range(len(lower)):
-        for sides in itertools.product((0, 1), repeat=len(lower) - 1):
-            mass = [0.0] * len(lower)
-            cursor = 0
-            for i in range(len(lower)):
-                if i == free:
-                    continue
-                mass[i] = upper[i] if sides[cursor] else lower[i]
-                cursor += 1
-            mass[free] = 1.0 - math.fsum(mass)
+        for fixed in itertools.product(*endpoints[:free], *endpoints[free + 1 :]):
+            mass = list(fixed)
+            mass.insert(free, 1.0 - math.fsum(fixed))
             if lower[free] - 1e-15 <= mass[free] <= upper[free] + 1e-15:
-                vertices.append(tuple(max(lower[i], min(upper[i], mass[i])) for i in range(len(lower))))
+                vertices.add(tuple(max(lower[i], min(upper[i], mass[i])) for i in range(len(lower))))
     if not vertices:
         raise ValueError("mass box does not intersect the simplex")
-    return sorted(set(vertices))
+    return sorted(vertices)
 
 
 def direct_standardized_interval(
