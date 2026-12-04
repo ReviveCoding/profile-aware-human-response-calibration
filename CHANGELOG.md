@@ -15,6 +15,8 @@ All notable repository changes are recorded here.
 
 ### Changed
 
+- Bounded finite floating-point tolerance cases in direct standardization. If the exact interval cannot be resolved within the boundary-work budget, the function raises `NumericalBoundaryError` (a `ValueError`); callers should withhold the decision for that interval.
+
 - enriched Python package metadata and project links;
 - exported public result and decision dataclasses from the package root;
 - strengthened repository validation and documentation checks.
