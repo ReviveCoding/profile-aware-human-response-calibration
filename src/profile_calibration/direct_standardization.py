@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Sequence
 
 
@@ -25,6 +26,59 @@ def _mass_vertices(lower: Sequence[float], upper: Sequence[float]) -> list[tuple
             mass.insert(free, 1.0 - math.fsum(fixed))
             if lower[free] - 1e-15 <= mass[free] <= upper[free] + 1e-15:
                 vertices.add(tuple(max(lower[i], min(upper[i], mass[i])) for i in range(len(lower))))
+    if not vertices:
+        raise ValueError("mass box does not intersect the simplex")
+    return sorted(vertices)
+
+
+_BOUNDARY_BUDGET = 1_000_000
+
+
+class NumericalBoundaryError(ValueError):
+    """The tolerance-boundary interval could not be resolved within the enumeration budget."""
+
+
+def _boundary_vertices(
+    lower: Sequence[float], upper: Sequence[float], *, above: bool
+) -> list[tuple[float, ...]]:
+    n = len(lower)
+    if n * n > _BOUNDARY_BUDGET:
+        raise NumericalBoundaryError("mass tolerance boundary exceeds the work budget")
+    base = list(lower if above else upper)
+    exact = [Fraction(float(value)) for value in base]
+    total = sum(exact, Fraction())
+    # With free coordinate i, changing any other endpoint moves the fixed sum
+    # toward infeasibility by at least that coordinate's width.
+    widths = sorted(
+        (Fraction(float(b)) - Fraction(float(a)), i)
+        for i, (a, b) in enumerate(zip(lower, upper)) if a < b
+    )
+    for free in range(n):
+        narrowest = next((width for width, i in widths[:2] if i != free), None)
+        if narrowest is None:
+            continue
+        fixed = total - exact[free]
+        if above:
+            rounded = math.nextafter(float(fixed + narrowest), -math.inf)
+            excluded = 1.0 - rounded < lower[free] - 1e-15
+        else:
+            rounded = math.nextafter(float(fixed - narrowest), math.inf)
+            excluded = 1.0 - rounded > upper[free] + 1e-15
+        if not excluded:
+            # Each varying fixed coordinate contributes two possible endpoints.
+            varying = len(widths)
+            combinations = (n - varying) * (1 << varying) + varying * (1 << max(0, varying - 1))
+            if combinations > _BOUNDARY_BUDGET:
+                raise NumericalBoundaryError("mass tolerance boundary exceeds the enumeration budget")
+            return _mass_vertices(lower, upper)
+
+    vertices = set()
+    for free in range(n):
+        mass = 1.0 - math.fsum(base[:free] + base[free + 1 :])
+        if lower[free] - 1e-15 <= mass <= upper[free] + 1e-15:
+            candidate = base.copy()
+            candidate[free] = max(lower[free], min(upper[free], mass))
+            vertices.add(tuple(candidate))
     if not vertices:
         raise ValueError("mass box does not intersect the simplex")
     return sorted(vertices)
@@ -69,8 +123,10 @@ def direct_standardized_interval(
             )
         if low_sum > 1.0 + 1e-15 or high_sum < 1.0 - 1e-15:
             raise ValueError("mass box does not intersect the simplex")
-    # Keep the enumerator's clipping and exceptional-value semantics on numerical boundaries.
-    vertices = _mass_vertices(mass_lower, mass_upper)
+        vertices = _boundary_vertices(mass_lower, mass_upper, above=low_sum > 1.0)
+    else:
+        # Preserve the legacy exceptional-value semantics.
+        vertices = _mass_vertices(mass_lower, mass_upper)
     lower = min(math.fsum(p * y for p, y in zip(mass, outcome_lower)) for mass in vertices)
     upper = max(math.fsum(p * y for p, y in zip(mass, outcome_upper)) for mass in vertices)
     return Interval(lower=lower, upper=upper)
