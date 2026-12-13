@@ -12,6 +12,10 @@ class Interval:
     lower: float
     upper: float
 
+    def __post_init__(self) -> None:
+        if not (math.isfinite(self.lower) and math.isfinite(self.upper) and self.lower <= self.upper):
+            raise ValueError("interval bounds must be finite and ordered")
+
 
 def _mass_vertices(lower: Sequence[float], upper: Sequence[float]) -> list[tuple[float, ...]]:
     if len(lower) != len(upper) or not lower:
@@ -110,23 +114,27 @@ def direct_standardized_interval(
     """Bound a target mean over a box-simplex mass region and profile outcome intervals."""
     if not (len(mass_lower) == len(outcome_lower) == len(outcome_upper)):
         raise ValueError("dimension mismatch")
-    if len(mass_lower) != len(mass_upper) or not mass_lower:
+    if len(mass_lower) != len(mass_upper) or len(mass_lower) == 0:
         raise ValueError("mass bounds must have equal nonzero length")
     if any(a < 0.0 or b > 1.0 or a > b for a, b in zip(mass_lower, mass_upper)):
         raise ValueError("invalid mass bounds")
-    if all(math.isfinite(value) for bounds in (mass_lower, mass_upper, outcome_lower, outcome_upper) for value in bounds):
-        low_sum, high_sum = math.fsum(mass_lower), math.fsum(mass_upper)
-        if low_sum <= 1.0 <= high_sum:
-            return Interval(
-                _extreme_mean(mass_lower, mass_upper, outcome_lower, maximize=False),
-                _extreme_mean(mass_lower, mass_upper, outcome_upper, maximize=True),
-            )
-        if low_sum > 1.0 + 1e-15 or high_sum < 1.0 - 1e-15:
-            raise ValueError("mass box does not intersect the simplex")
-        vertices = _boundary_vertices(mass_lower, mass_upper, above=low_sum > 1.0)
-    else:
-        # Preserve the legacy exceptional-value semantics.
-        vertices = _mass_vertices(mass_lower, mass_upper)
+    if not all(
+        math.isfinite(value)
+        for bounds in (mass_lower, mass_upper, outcome_lower, outcome_upper)
+        for value in bounds
+    ):
+        raise ValueError("all profile bounds must be finite")
+    if any(a > b for a, b in zip(outcome_lower, outcome_upper)):
+        raise ValueError("outcome lower bound exceeds upper bound")
+    low_sum, high_sum = math.fsum(mass_lower), math.fsum(mass_upper)
+    if low_sum <= 1.0 <= high_sum:
+        return Interval(
+            _extreme_mean(mass_lower, mass_upper, outcome_lower, maximize=False),
+            _extreme_mean(mass_lower, mass_upper, outcome_upper, maximize=True),
+        )
+    if low_sum > 1.0 + 1e-15 or high_sum < 1.0 - 1e-15:
+        raise ValueError("mass box does not intersect the simplex")
+    vertices = _boundary_vertices(mass_lower, mass_upper, above=low_sum > 1.0)
     lower = min(math.fsum(p * y for p, y in zip(mass, outcome_lower)) for mass in vertices)
     upper = max(math.fsum(p * y for p, y in zip(mass, outcome_upper)) for mass in vertices)
     return Interval(lower=lower, upper=upper)
